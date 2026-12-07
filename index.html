@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jessica Xavier · portfólio UGC</title>
-<meta name="description" content="Jessica Xavier, UGC creator de beleza, wellness e academia. Vídeos reais que aproximam marcas e pessoas.">
+<meta name="description" content="Jessica Xavier, UGC creator de beleza, wellness, fitness e pets. Vídeos reais que aproximam marcas e pessoas.">
 
-<!-- Prévia do link no WhatsApp. Troque MEU-LINK pelo endereço do site depois de publicar. -->
+<!-- Prévia do link no WhatsApp. Link do site publicado no GitHub Pages. -->
 <meta property="og:title" content="Jessica Xavier · portfólio UGC">
 <meta property="og:description" content="Conteúdo real, pensado para aproximar marcas e pessoas.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://MEU-LINK/">
-<meta property="og:image" content="https://MEU-LINK/midia/capa.jpg">
+<meta property="og:url" content="https://jessicacaxavierugc-dot.github.io/ugc/">
+<meta property="og:image" content="https://jessicacaxavierugc-dot.github.io/ugc/midia/capa.jpg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,6 +95,10 @@ section{padding:96px 0;scroll-margin-top:64px}
 /* sobre */
 .sobre .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:center}
 .sobre .photo{aspect-ratio:4/5}
+/* foto recortada (sem fundo) dentro de um arco lavanda */
+.sobre .photo.arco{background:var(--lav);border-radius:999px 999px 28px 28px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px #E4DBFF}
+.sobre .photo.arco::before{content:"";position:absolute;left:50%;top:14%;width:78%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,0) 70%);opacity:.9}
+.sobre .photo.arco img{position:absolute;left:0;top:7%;width:100%;height:auto;object-fit:initial}
 .sobre h2{margin-top:14px;font-size:clamp(28px,3.6vw,44px);line-height:1.1;letter-spacing:-.035em}
 .sobre .texto{margin-top:16px;max-width:540px}
 .sobre .texto p+p{margin-top:10px}
@@ -377,7 +381,8 @@ function cardVideo(v, opcoes){
   if (!v.video || !/\.mp4$/i.test(v.video)) { vazio(); return caixa; }
 
   var vid = h('video', {
-    src: v.video + '#t=0.1', preload:'metadata', muted:true, playsinline:true, loop:true,
+    /* com capa: mostra a capa e só carrega o vídeo ao tocar; sem capa: usa o primeiro quadro */
+    src: v.capa ? v.video : v.video + '#t=0.1', preload: v.capa ? 'none' : 'metadata', muted:true, playsinline:true, loop:true,
     poster: v.capa || false, 'aria-label': v.titulo || 'Vídeo'
   });
   vid.muted = true;
@@ -396,7 +401,8 @@ function cardVideo(v, opcoes){
   } else if (hoverOk) {
     /* no computador: toca sem som ao passar o mouse */
     caixa.addEventListener('mouseenter', function(){ var p = vid.play(); if (p) p.catch(function(){}); });
-    caixa.addEventListener('mouseleave', function(){ vid.pause(); });
+    /* ao tirar o mouse, volta para a capa */
+    caixa.addEventListener('mouseleave', function(){ vid.pause(); if (v.capa) vid.load(); });
   }
   caixa.addEventListener('click', function(){
     if (caixa.dataset.arrastou === '1') return;
@@ -409,6 +415,7 @@ function abrirPlayer(v){
   var m = document.getElementById('modal'), mv = document.getElementById('modalVideo');
   document.querySelectorAll('main video').forEach(function(x){ if (!x.autoplay) x.pause(); });
   mv.src = v.video;
+  if (v.capa) mv.poster = v.capa; else mv.removeAttribute('poster');
   mv.muted = false;
   m.classList.add('aberto');
   document.body.style.overflow = 'hidden';
@@ -438,12 +445,11 @@ function cabecalho(etiqueta, titulo, texto){
 }
 
 function montarCapa(){
-  var stats = h('div', {class:'stats'}, DADOS.provas.map(function(p){
-    return h('div', {class:'stat'}, [
-      p.numero ? h('b', {text:p.numero}) : h('b', {}, h('span', {class:'gap mini-gap', title:'Preencha em DADOS.provas'})),
-      h('span', {text:p.texto})
-    ]);
-  }));
+  /* só mostra os números preenchidos; sem nenhum, a linha some */
+  var provas = DADOS.provas.filter(function(p){ return p.numero; });
+  var stats = provas.length ? h('div', {class:'stats'}, provas.map(function(p){
+    return h('div', {class:'stat'}, [h('b', {text:p.numero}), h('span', {text:p.texto})]);
+  })) : h('div', {style:'height:28px'});
   var esquerda = h('div', {}, [
     h('span', {class:'eyebrow', text:'✦ UGC creator · Brilho da Rafa Chagas'}),
     h('h1', {text:DADOS.nome}),
@@ -473,7 +479,12 @@ function montarSobre(){
     return h('li', {}, [h('span', {class:'check', html:ICONE.check}), h('span', {}, [h('b', {text:d.titulo}), ' ' + d.texto])]);
   }));
   document.getElementById('sobre').append(h('div', {class:'wrap'}, [
-    foto(DADOS.fotoSobre, primeiro + ' no dia a dia', 'Uma foto sua no dia a dia: gravando, na rotina, com produto na mão.'),
+    (function(){
+      var f = foto(DADOS.fotoSobre, 'Foto de ' + primeiro, 'Uma foto sua no dia a dia: gravando, na rotina, com produto na mão.');
+      /* foto sem fundo (.png ou .webp) ganha o arco lavanda */
+      if (DADOS.fotoSobreRecortada) f.classList.add('arco');
+      return f;
+    })(),
     h('div', {}, [
       h('span', {class:'eyebrow', text:'Sobre mim'}),
       h('h2', {text:'Prazer, eu sou a ' + primeiro + '.'}),
@@ -485,10 +496,8 @@ function montarSobre(){
 
 function montarFaixa(){
   var f = document.getElementById('faixa');
-  if (!DADOS.marcas.length) {
-    f.append(h('div', {class:'wrap'}, lacuna('🏷️', null, 'Marcas que você já atendeu: escreva os nomes em DADOS.marcas (ou coloque os logos em midia/logos).')));
-    return;
-  }
+  /* sem marcas na lista, a faixa não aparece */
+  if (!DADOS.marcas.length) { f.remove(); return; }
   var item = function(m){
     return m.logo ? h('img', {src:m.logo, alt:m.nome, onerror:function(){ this.replaceWith(h('span', {text:m.nome})); }}) : h('span', {text:m.nome});
   };
@@ -596,6 +605,14 @@ function arrastavel(el){
 }
 
 function montarDepoimentos(){
+  /* sem depoimentos reais e sem marcas, a seção e o link do menu somem */
+  var temElogio = DADOS.elogios.some(function(d){ return d && d.texto; });
+  if (!temElogio && !DADOS.marcas.length) {
+    document.getElementById('depoimentos').remove();
+    var link = document.querySelector('.nav-links a[href="#depoimentos"]');
+    if (link) link.remove();
+    return;
+  }
   var cards = [0, 1, 2].map(function(i){
     var d = DADOS.elogios[i];
     if (!d || !d.texto) {
@@ -759,37 +776,40 @@ var DADOS = {
   email: "jessicacaxavierugc@gmail.com",
 
   // Link do site depois de publicado (ex.: https://jessicaxavier.vercel.app).
-  // Lembre de trocar também o MEU-LINK nas tags og: lá no começo do arquivo
-  site: "",
+  // Se mudar o endereço do site, troque também nas tags og: lá no começo do arquivo
+  site: "https://jessicacaxavierugc-dot.github.io/ugc/",
 
   // Endereço do seu formulário no Formspree (ex.: https://formspree.io/f/abcdwxyz).
   // Vazio = o formulário não aparece, o contato fica só com os botões
-  formspree: "",
+  formspree: "https://formspree.io/f/mkjbgwog",
 
   // ID do seu site no Umami (cloud.umami.is). Vazio = sem métricas
-  umami: "",
+  umami: "3680bb31-a765-4fc4-b22c-ded7113d0b29",
 
   // Aparece na capa como "UGC creator de ..."
-  nichosResumo: "beleza, wellness e academia",
+  nichosResumo: "beleza, wellness, fitness e pets",
 
   // Frase curta do que você faz pela marca
   frase: "Conteúdo real, pensado para aproximar marcas e pessoas.",
 
-  // Os 3 números da capa. Deixe numero vazio até ter o dado real
+  // Os números da capa. Só aparecem os que tiverem numero preenchido.
+  // Quando tiver: { numero: "8", texto: "marcas atendidas" }, { numero: "5 dias", texto: "prazo de entrega" }
   provas: [
-    { numero: "", texto: "vídeos gravados" },
-    { numero: "", texto: "marcas atendidas" },
-    { numero: "", texto: "prazo de entrega" }      // ex.: "5 dias"
+    { numero: "16", texto: "vídeos no portfólio" },
+    { numero: "5", texto: "nichos" },
+    { numero: "9:16", texto: "pronto pra Reels e TikTok" }
   ],
 
   // Suas fotos (caminho relativo, dentro da pasta midia)
   fotoCapa: "midia/capa.jpg",
-  fotoSobre: "midia/sobre.jpg",
+  fotoSobre: "midia/sobre.webp",
+  // true = a foto do Sobre está sem fundo e aparece dentro do arco lavanda
+  fotoSobreRecortada: true,
 
   // Texto do Sobre mim, em primeira pessoa. Cada item é um parágrafo
   sobreTexto: [
-    "Sou a Jessica, moro em Conceição do Mato Dentro (MG) e crio conteúdo UGC sobre beleza, cabelo, treino e rotina saudável.",
-    "Treino, cuido da pele e do cabelo e testo produto na vida real, por isso as marcas desses nichos combinam comigo: indico só o que eu uso de verdade, de forma natural e sem cara de propaganda."
+    "Sou a Jessica, casada, mãe e mineira de Conceição do Mato Dentro (MG). Crio conteúdo UGC sobre beleza, vida saudável, fitness e pets.",
+    "Treino, cuido da pele e do cabelo e divido a casa com as minhas gatas, a Lua e a Jujuba. Gosto de falar do que aplico na minha vida, por isso as marcas desses nichos combinam comigo: indico só o que uso de verdade, de forma natural e sem cara de propaganda."
   ],
 
   // Os 3 diferenciais do Sobre mim
@@ -803,36 +823,47 @@ var DADOS = {
   // formato: ADS, review, unboxing, tutorial ou nativo
   // res: resultado real, se tiver (ex.: "116 vendas"). Vazio = sem selo
   destaques: [
-    { titulo: "Liso dos Sonhos", nicho: "Beleza", formato: "Review", video: "midia/destaques/1.mp4", capa: "", res: "" },
-    { titulo: "Óleo de banho", nicho: "Beleza", formato: "Sensorial", video: "midia/destaques/2.mp4", capa: "", res: "" },
-    { titulo: "Morango Shine", nicho: "Beleza", formato: "Unboxing", video: "midia/destaques/3.mp4", capa: "", res: "" }
+    { titulo: "Dreamies · petisco pro gato", nicho: "Pet", formato: "", video: "midia/destaques/1.mp4", capa: "midia/destaques/1.jpg", res: "" },
+    { titulo: "Nivea 7 em 1 · skincare da manhã", nicho: "Beleza", formato: "", video: "midia/destaques/2.mp4", capa: "midia/destaques/2.jpg", res: "" },
+    { titulo: "Kaisan · 4 conjuntos fitness", nicho: "Fitness", formato: "", video: "midia/destaques/3.mp4", capa: "midia/destaques/3.jpg", res: "" }
   ],
 
   // Um bloco por nicho. Os vídeos ficam em midia/nichos/NOME-DO-NICHO/
   // Cada nicho precisa de pelo menos 3 vídeos (com menos, aparece o aviso)
   // O link pro nicho é seusite.com/?c=beleza (o nome do nicho sem acento)
+  // formato: ADS, review, unboxing, tutorial ou nativo (vazio = não aparece)
+  // capa: imagem que aparece antes do vídeo tocar (a melhor cena, em .jpg)
   nichos: [
     { nome: "Beleza", videos: [
-      { titulo: "Liso dos Sonhos · Elseve", formato: "Review", video: "midia/nichos/beleza/1.mp4" },
-      { titulo: "Óleo de banho · Nivea", formato: "Sensorial", video: "midia/nichos/beleza/2.mp4" },
-      { titulo: "Morango Shine · Nivea", formato: "Unboxing", video: "midia/nichos/beleza/3.mp4" },
-      { titulo: "Sabonete facial · Vichy", formato: "Review", video: "midia/nichos/beleza/4.mp4" }
+      { titulo: "Nivea 7 em 1 · skincare da manhã", formato: "", video: "midia/nichos/beleza/1.mp4", capa: "midia/nichos/beleza/1.jpg" },
+      { titulo: "Dove · cabelo bonito na correria", formato: "", video: "midia/nichos/beleza/2.mp4", capa: "midia/nichos/beleza/2.jpg" },
+      { titulo: "Epidrat corpo intensivo", formato: "", video: "midia/nichos/beleza/3.mp4", capa: "midia/nichos/beleza/3.jpg" },
+      { titulo: "Skincare em 2 passos", formato: "", video: "midia/nichos/beleza/4.mp4", capa: "midia/nichos/beleza/4.jpg" },
+      { titulo: "Base para pele com imperfeições", formato: "", video: "midia/nichos/beleza/5.mp4", capa: "midia/nichos/beleza/5.jpg" },
+      { titulo: "Nivea · óleo de banho", formato: "", video: "midia/nichos/beleza/6.mp4", capa: "midia/nichos/beleza/6.jpg" }
     ]},
     { nome: "Wellness", videos: [
-      { titulo: "Suplementos", formato: "Review", video: "midia/nichos/wellness/1.mp4" },
-      { titulo: "Prebiótico", formato: "Problema x solução", video: "midia/nichos/wellness/2.mp4" },
-      { titulo: "Rotina saudável", formato: "Nativo", video: "midia/nichos/wellness/3.mp4" }
+      { titulo: "O que faço antes do café", formato: "", video: "midia/nichos/wellness/1.mp4", capa: "midia/nichos/wellness/1.jpg" },
+      { titulo: "O que os 35 anos me ensinaram", formato: "", video: "midia/nichos/wellness/2.mp4", capa: "midia/nichos/wellness/2.jpg" },
+      { titulo: "Denavita · Laranja Moro", formato: "", video: "midia/nichos/wellness/3.mp4", capa: "midia/nichos/wellness/3.jpg" },
+      { titulo: "Suplemento na rotina", formato: "", video: "midia/nichos/wellness/4.mp4", capa: "midia/nichos/wellness/4.jpg" },
+      { titulo: "Wickbold · café da manhã", formato: "", video: "midia/nichos/wellness/5.mp4", capa: "midia/nichos/wellness/5.jpg" }
     ]},
-    { nome: "Academia", videos: [
-      { titulo: "Treino na academia", formato: "Nativo", video: "midia/nichos/academia/1.mp4" }
+    { nome: "Fitness", videos: [
+      { titulo: "Kaisan · 4 conjuntos fitness", formato: "", video: "midia/nichos/fitness/1.mp4", capa: "midia/nichos/fitness/1.jpg" },
+      { titulo: "Look fitness barato e de qualidade", formato: "", video: "midia/nichos/fitness/2.mp4", capa: "midia/nichos/fitness/2.jpg" }
     ]},
     { nome: "Pet", videos: [
-      { titulo: "Rotina com pet", formato: "Nativo", video: "midia/nichos/pet/1.mp4" }
+      { titulo: "Dreamies · petisco pro gato", formato: "", video: "midia/nichos/pet/1.mp4", capa: "midia/nichos/pet/1.jpg" },
+      { titulo: "Whiskas · Lua e Jujuba", formato: "", video: "midia/nichos/pet/2.mp4", capa: "midia/nichos/pet/2.jpg" }
     ]},
-    { nome: "Casa", videos: [] }
+    { nome: "Casa", videos: [
+      { titulo: "Como limpar o rejunte do box", formato: "", video: "midia/nichos/casa/1.mp4", capa: "midia/nichos/casa/1.jpg" }
+    ]}
   ],
 
-  // Depoimentos REAIS de marcas. Nunca invente: vazio vira espaço tracejado.
+  // Depoimentos REAIS de marcas. Nunca invente. Enquanto estiverem vazios
+  // (e sem marcas na lista abaixo), a seção "O que as marcas falam" não aparece.
   // texto: a frase da marca; marca: nome; detalhe: contexto (ex.: "campanha de lançamento, 2026")
   // print (opcional): caminho de um print, ex.: "midia/elogio1.jpg"
   elogios: [
@@ -842,6 +873,7 @@ var DADOS = {
   ],
 
   // Marcas que você já atendeu (faixa que roda e pílulas do depoimento).
+  // Vazio = a faixa e a lista não aparecem.
   // logo é opcional: { nome: "Marca", logo: "midia/logos/marca.png" }
   marcas: [
     // { nome: "Nome da marca" },
