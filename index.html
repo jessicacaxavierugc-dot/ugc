@@ -35,7 +35,17 @@ a{color:inherit}
 h1,h2,h3{color:var(--h);margin:0;font-weight:600}
 p{margin:0}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
-section{padding:96px 0;scroll-margin-top:64px}
+section{padding:96px 0;scroll-margin-top:64px;position:relative}
+
+/* enfeites: desenhos de traço fino no fundo, atrás do conteúdo */
+.enfeites{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+section > .wrap{position:relative;z-index:1}
+.enfeite{position:absolute;width:var(--t,44px);height:var(--t,44px);transform:translate(-50%,-50%) rotate(var(--r,0deg));fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.enfeite.rosa{stroke:var(--h);color:var(--h)}
+.enfeite.musgo{stroke:var(--musgo);color:var(--musgo)}
+.enfeite .cheio{fill:currentColor;stroke:none}
+.enfeite.so-cel{display:none}
+@media (max-width:760px){.enfeite.so-pc{display:none}.enfeite.so-cel{display:block}.enfeite{width:calc(var(--t,44px)*.75);height:calc(var(--t,44px)*.75);opacity:.4}}
 .alt{background:var(--alt)}
 
 /* etiquetas e títulos */
@@ -753,6 +763,70 @@ function abrirNichoDoLink(){
   window.addEventListener('load', ir);
 }
 
+/* ---------- enfeites (desenhos do que eu crio) ---------- */
+var DESENHOS = {
+  batom:   '<path d="M17 44h14V27H17z"/><path d="M19 27V17l10-7v17"/><path d="M17 33h14"/>',
+  pote:    '<rect x="9" y="21" width="30" height="19" rx="5"/><rect x="11" y="12" width="26" height="9" rx="3"/><path d="M17 31h14"/>',
+  gota:    '<path d="M24 5c6 9 13 16 13 24a13 13 0 0 1-26 0c0-8 7-15 13-24z"/><path d="M18 30a6 6 0 0 0 6 6"/>',
+  folha:   '<path d="M9 39C9 19 21 8 41 8c0 19-11 31-32 31z"/><path d="M9 39L31 17"/>',
+  haltere: '<path d="M14 24h20"/><rect x="7" y="15" width="7" height="18" rx="2"/><rect x="34" y="15" width="7" height="18" rx="2"/><path d="M3 20v8M45 20v8"/>',
+  pata:    '<path d="M24 26c-7 0-12 6-12 11 0 4 4 6 8 5 3-1 5-1 8 0 4 1 8-1 8-5 0-5-5-11-12-11z"/><ellipse cx="11" cy="20" rx="3.5" ry="4.5"/><ellipse cx="19" cy="12" rx="3.5" ry="4.5"/><ellipse cx="29" cy="12" rx="3.5" ry="4.5"/><ellipse cx="37" cy="20" rx="3.5" ry="4.5"/>',
+  xicara:  '<path d="M8 19h26v9a12 12 0 0 1-12 12h-2A12 12 0 0 1 8 28z"/><path d="M34 22h3a5 5 0 0 1 0 10h-4"/><path d="M17 6c-2 3 2 5 0 8M25 6c-2 3 2 5 0 8"/>',
+  celular: '<rect x="14" y="4" width="20" height="40" rx="5"/><path class="cheio" d="M21 18v12l9-6z"/><path d="M21 39h6"/>',
+  coracao: '<path d="M24 40S8 30 8 19a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 11-16 21-16 21z"/>',
+  pincel:  '<path d="M29 6l13 13-13 7-7-7z"/><path d="M22 19L7 34a4.5 4.5 0 0 0 6.5 6.5L29 26"/>',
+  brilho:  '<path class="cheio" d="M24 4c2 11 6 15 17 17-11 2-15 6-17 17-2-11-6-15-17-17 11-2 15-6 17-17z"/>'
+};
+/* onde cada desenho fica: x e y em % da seção, t = tamanho, r = giro, so-pc = só no computador */
+var ENFEITES = {
+  capa: [
+    ['brilho',  4, 14, 26, 0,  'rosa',  'so-pc'],
+    ['batom',  45, 10, 46, 18, 'rosa',  'so-pc'],
+    ['gota',   50, 44, 34, -12,'musgo', 'so-pc'],
+    ['xicara', 47, 86, 48, -8, 'musgo', 'so-pc'],
+    ['folha',  95, 12, 46, 20, 'musgo', 'so-pc'],
+    ['pata',   96, 52, 42, 14, 'rosa',  'so-pc'],
+    ['haltere',90, 93, 50, -18,'musgo', 'so-pc'],
+    ['brilho', 57, 20, 18, 0,  'rosa',  'so-pc'],
+    ['coracao', 6, 94, 32, -14,'rosa',  'so-pc'],
+    ['celular',35, 95, 40, 12, 'rosa',  'so-pc'],
+    /* posições só do celular */
+    ['brilho', 92,  6, 22, 0,  'rosa',  'so-cel'],
+    ['batom',   8, 56, 40, -14,'rosa',  'so-cel'],
+    ['folha',  92, 54, 40, 20, 'musgo', 'so-cel'],
+    ['pata',    7, 96, 36, 12, 'musgo', 'so-cel']
+  ],
+  sobre: [
+    ['pote',    4, 16, 46, -10,'rosa',  'so-pc'],
+    ['brilho', 96, 12, 24, 0,  'rosa'],
+    ['pincel', 95, 86, 46, 24, 'musgo'],
+    ['folha',  48, 92, 34, -30,'musgo', 'so-pc']
+  ],
+  destaques: [
+    ['celular',94, 18, 46, 14, 'rosa',  'so-pc'],
+    ['brilho', 88, 30, 20, 0,  'musgo', 'so-pc'],
+    ['coracao',96, 70, 34, 12, 'rosa',  'so-pc']
+  ],
+  contato: [
+    ['xicara',  8, 20, 46, -10,'musgo', 'so-pc'],
+    ['brilho', 14, 34, 22, 0,  'rosa',  'so-pc'],
+    ['batom',  92, 18, 44, 20, 'rosa',  'so-pc'],
+    ['pata',   90, 46, 38, -14,'musgo', 'so-pc']
+  ]
+};
+function montarEnfeites(){
+  if (!DADOS.enfeites) return;
+  for (var id in ENFEITES) {
+    var sec = document.getElementById(id);
+    if (!sec) continue;
+    var camada = h('div', {class:'enfeites', 'aria-hidden':'true'});
+    camada.innerHTML = ENFEITES[id].map(function(e){
+      return '<svg class="enfeite ' + e[5] + ' ' + (e[6] || '') + '" viewBox="0 0 48 48" style="left:' + e[1] + '%;top:' + e[2] + '%;--t:' + e[3] + 'px;--r:' + e[4] + 'deg">' + DESENHOS[e[0]] + '</svg>';
+    }).join('');
+    sec.prepend(camada);
+  }
+}
+
 function montar(){
   montarFixos();
   montarCapa();
@@ -763,6 +837,7 @@ function montar(){
   montarDepoimentos();
   montarContato();
   montarRodape();
+  montarEnfeites();
   metricas();
   abrirNichoDoLink();
 }
@@ -815,6 +890,9 @@ var DADOS = {
   // true = a foto da capa está sem fundo e aparece dentro do arco verde
   // (a capa.jpg continua sendo usada na prévia do link no WhatsApp)
   fotoCapaRecortada: true,
+
+  // true = mostra os desenhos de fundo (batom, folha, xícara, patinha...). false = sem desenhos
+  enfeites: true,
   fotoSobre: "midia/sobre.webp",
   // true = a foto do Sobre está sem fundo e aparece dentro do arco lavanda
   fotoSobreRecortada: true,
