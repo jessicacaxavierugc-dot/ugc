@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jessica Xavier · portfólio UGC</title>
-<meta name="description" content="Jessica Xavier, UGC creator de beleza, wellness, fitness e pets. Vídeos reais que aproximam marcas e pessoas.">
+<meta name="claude:search" content="Portfólio de criadora de conteúdo UGC com capa, sobre mim, vídeos em destaque e vídeos por nicho em molduras verticais. Tons de verde musgo e rosa queimado, com botões de contato e formulário de orçamento. Também chamado de media kit ou site de portfólio UGC.">
+<meta name="description" content="Jessica Xavier, UGC creator de beleza, wellness, fitness, pets, casa e viagem. Vídeos reais que aproximam marcas e pessoas.">
 
 <!-- Prévia do link no WhatsApp. Link do site publicado no GitHub Pages. -->
 <meta property="og:title" content="Jessica Xavier · portfólio UGC">
@@ -405,20 +406,7 @@ function cardVideo(v, opcoes){
   caixa.append(vid, h('span', {class:'play', html:ICONE.play}));
   if (v.res) caixa.append(h('span', {class:'res', text:v.res}));
 
-  if (opcoes.autoplay) {
-    /* só o primeiro destaque toca sozinho, sem som, quando aparece na tela */
-    vid.autoplay = true;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function(es){
-        es.forEach(function(e){ if (e.isIntersecting) { var p = vid.play(); if (p) p.catch(function(){}); } else vid.pause(); });
-      }, {threshold:.4}).observe(vid);
-    }
-  } else if (hoverOk) {
-    /* no computador: toca sem som ao passar o mouse */
-    caixa.addEventListener('mouseenter', function(){ var p = vid.play(); if (p) p.catch(function(){}); });
-    /* ao tirar o mouse, volta para a capa */
-    caixa.addEventListener('mouseleave', function(){ vid.pause(); if (v.capa) vid.load(); });
-  }
+  /* o vídeo fica parado na capa e só toca quando a pessoa clica */
   caixa.addEventListener('click', function(){
     if (caixa.dataset.arrastou === '1') return;
     abrirPlayer(v);
@@ -539,13 +527,13 @@ function montarDestaques(){
   var grid = h('div', {class:'dest-grid'}, DADOS.destaques.slice(0, 3).map(function(v, i){
     var forte = i === 0;
     return h('div', {class:'dest-card' + (forte ? ' forte' : '')}, [
-      cardVideo(v, {autoplay:forte, dica:'Os melhores na frente, não os mais recentes.'}),
+      cardVideo(v, {dica:'Os melhores na frente, não os mais recentes.'}),
       forte ? h('span', {class:'forte-tag', text:'✦ o mais forte'}) : null,
       legenda(v)
     ]);
   }));
   document.getElementById('destaques').append(h('div', {class:'wrap'}, [
-    cabecalho('Destaques', 'Meus melhores vídeos', 'Passe o mouse para ver em movimento e clique para assistir com som.'),
+    cabecalho('Destaques', 'Meus melhores vídeos', 'Clique no vídeo para assistir com som.'),
     grid
   ]));
 }
@@ -586,8 +574,7 @@ function montarNichos(){
       h('div', {class:'nicho-head'}, [
         h('h3', {}, [
           n.nome,
-          h('span', {class:'qtd', text:qtd + (qtd === 1 ? ' vídeo' : ' vídeos')}),
-          qtd < 3 ? h('span', {class:'minimo', title:'mínimo 3 vídeos: com menos, tire o nicho', text:'mínimo 3 vídeos'}) : null
+          h('span', {class:'qtd', text:qtd + (qtd === 1 ? ' vídeo' : ' vídeos')})
         ]),
         h('div', {class:'setas'}, [esq, dir])
       ]),
@@ -872,30 +859,26 @@ var DADOS = {
   umami: "3680bb31-a765-4fc4-b22c-ded7113d0b29",
 
   // Aparece na capa como "UGC creator de ..."
-  nichosResumo: "beleza, wellness, fitness, pets e viagem",
+  nichosResumo: "beleza, wellness, fitness, pets, casa e viagem",
 
   // Frase curta do que você faz pela marca
   frase: "Conteúdo real, pensado para aproximar marcas e pessoas.",
 
   // Os números da capa. Só aparecem os que tiverem numero preenchido.
   // Quando tiver: { numero: "8", texto: "marcas atendidas" }, { numero: "5 dias", texto: "prazo de entrega" }
-  provas: [
-    { numero: "17", texto: "vídeos no portfólio" },
-    { numero: "6", texto: "nichos" },
-    { numero: "9:16", texto: "pronto pra Reels e TikTok" }
-  ],
+  provas: [],
 
   // Suas fotos (caminho relativo, dentro da pasta midia)
-  fotoCapa: "midia/capa.webp",
+  fotoCapa: "midia/capa-foto.jpg",
   // true = a foto da capa está sem fundo e aparece dentro do arco verde
   // (a capa.jpg continua sendo usada na prévia do link no WhatsApp)
-  fotoCapaRecortada: true,
+  fotoCapaRecortada: false,
 
   // true = mostra os desenhos de fundo (batom, folha, xícara, patinha...). false = sem desenhos
   enfeites: true,
-  fotoSobre: "midia/sobre.webp",
+  fotoSobre: "midia/sobre-foto.jpg",
   // true = a foto do Sobre está sem fundo e aparece dentro do arco lavanda
-  fotoSobreRecortada: true,
+  fotoSobreRecortada: false,
 
   // Texto do Sobre mim, em primeira pessoa. Cada item é um parágrafo
   sobreTexto: [
